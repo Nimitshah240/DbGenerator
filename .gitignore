@@ -4,7 +4,7 @@ HELP.md
 !**/src/test/**/target/
 target/DB-Generator-Jaipur-1.0.0.jar
 target/DB-Generator-Jaipur-1.0.0.jar.original
-
+target/*
 ### STS ###
 .apt_generated
 .classpath

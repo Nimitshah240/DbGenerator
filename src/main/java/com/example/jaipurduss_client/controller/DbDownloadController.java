@@ -79,7 +79,9 @@ public class DbDownloadController implements MyInitialization {
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         btnDownload.setOnAction(e -> {
-            getUrlData();
+            String sysArch = getSystemArchitecture();
+            System.out.println("System Architecture: " + sysArch);
+            getUrlData(sysArch);
         });
 
         btnBrowse.setOnAction(e -> {
@@ -89,6 +91,24 @@ public class DbDownloadController implements MyInitialization {
         btnClose.setOnAction(e -> {
             closeApplication();
         });
+    }
+
+    public String getSystemArchitecture() {
+        String osName = System.getProperty("os.name", "").toLowerCase();
+        if (osName.contains("win")) {
+            String arch = System.getenv("PROCESSOR_ARCHITECTURE");
+            String wow64Arch = System.getenv("PROCESSOR_ARCHITEW6432");
+            if ((arch != null && arch.endsWith("64")) ||
+                    (wow64Arch != null && wow64Arch.endsWith("64"))) {
+                return "x64";
+            }
+            if (arch != null || wow64Arch != null) {
+                return "x86";
+            }
+        }
+
+        String osArch = System.getProperty("os.arch", "").toLowerCase();
+        return osArch.contains("64") ? "x64" : "x86";
     }
 
     public void closeApplication() {
@@ -106,7 +126,7 @@ public class DbDownloadController implements MyInitialization {
         }
     }
 
-    public void getUrlData() {
+    public void getUrlData(String sysArch) {
         try {
             String clientCodeText = txtClientCode.getText();
             societyCode = txtSociety.getText();
@@ -129,7 +149,7 @@ public class DbDownloadController implements MyInitialization {
                         setStatus("No Society Found!", Color.RED);
                     } else {
                         System.out.println("STARTING DB DOWNLOAD");
-                        downloadSql(url);
+                        downloadSql(url, sysArch);
                     }
                 } catch (Exception ex) {
                     throw new RuntimeException(ex);
@@ -146,13 +166,13 @@ public class DbDownloadController implements MyInitialization {
         }
     }
 
-    public void downloadSql(String url) {
+    public void downloadSql(String url, String sysArch) {
         try {
 
             timeline1.setCycleCount(Timeline.INDEFINITE);
             timeline1.play();
 
-            var task = new FetchDbTask(societyCode, mobileText, url);
+            var task = new FetchDbTask(societyCode, mobileText, url, sysArch);
             task.setOnSucceeded(e -> {
                 try {
                     timeline1.stop();
@@ -286,4 +306,3 @@ public class DbDownloadController implements MyInitialization {
         }
     }
 }
-
